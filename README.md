@@ -10,7 +10,31 @@ No local Docker / Compose build is required — open the link above.
 
 **Snapshot:** `v9.0.0` on `main` · signup capped at **5 users**
 
-## AWS architecture
+## Demo focus
+
+Uploaded photos are moderated before publish:
+
+- Food / dish photos can publish to the grid
+- Non-food images are rejected with a clear **“Not a food image — …”** error
+- On AWS, the client waits for the SQS → YOLO worker result before showing success or failure
+
+## Tech stack
+
+| Layer | Stack |
+|-------|--------|
+| Client | Expo / React Native / React Native Web, Expo Router, TypeScript |
+| Auth | Amazon Cognito (JWT) |
+| API | FastAPI, Uvicorn, Pydantic, boto3 |
+| Moderation | YOLOv8 (Ultralytics), OpenCV, SQS worker |
+| Data | RDS PostgreSQL, ElastiCache Redis |
+| Storage / CDN | S3, CloudFront (web + media) |
+| Compute | EKS (`fresheats-api`, `fresheats-worker`), ALB, ECR |
+| IaC / ops | Terraform, CloudWatch, AWS Budgets → SNS → cutoff Lambda |
+| Local demo | Docker Compose (optional) |
+
+## Architecture
+
+Live AWS beta (request + food-only moderation path):
 
 ```mermaid
 flowchart TB
@@ -48,29 +72,7 @@ flowchart TB
   S3 --> CF
 ```
 
-EKS runs the API, admin dashboard, and YOLO worker behind the load balancer.
-
-## Demo focus
-
-Uploaded photos are moderated before publish:
-
-- Food / dish photos can publish to the grid
-- Non-food images are rejected with a clear **“Not a food image — …”** error
-- On AWS, the client waits for the SQS → YOLO worker result before showing success or failure
-
-## Tech stack
-
-| Layer | Stack |
-|-------|--------|
-| Client | Expo / React Native / React Native Web, Expo Router, TypeScript |
-| Auth | Amazon Cognito (JWT) |
-| API | FastAPI, Uvicorn, Pydantic, boto3 |
-| Moderation | YOLOv8 (Ultralytics), OpenCV, SQS worker |
-| Data | RDS PostgreSQL, ElastiCache Redis |
-| Storage / CDN | S3, CloudFront (web + media) |
-| Compute | EKS (`fresheats-api`, `fresheats-worker`), ALB, ECR |
-| IaC / ops | Terraform, CloudWatch, AWS Budgets → SNS → cutoff Lambda |
-| Local demo | Docker Compose (optional) |
+Upload gate: create recipe → presigned S3 PUT → confirm-upload → SQS → YOLO → publish or **Not a food image** reject.
 
 ## Docs
 
