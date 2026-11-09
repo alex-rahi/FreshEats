@@ -9,7 +9,7 @@ Architecture as deployed: EKS API + YOLO worker, Cognito, S3/SQS/RDS/Redis, dual
   For the FreshEats project, I monitored CloudWatch dashboards and AWS budget usage. When spending approached the configured budget, I tore down all AWS resources using Terraform to ensure costs did not supersede the free tier. Usage remained within the free tier, and I haven’t received an AWS bill for the project yet.
 
   For FreshEats, I attempted to re-provision the AWS beta environment for limited testing with 5–10 users. 
-  However, dependency mismatches between the application build and AWS environment prevented a stable deployment. 
+  However, dependency mismatches between the build and AWS environment prevented a stable deployment. 
 
 
 Previous demo host (when live): [d1reqap9sj9n0b.cloudfront.net](https://d1reqap9sj9n0b.cloudfront.net)
