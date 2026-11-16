@@ -14,18 +14,27 @@ Architecture as deployed: EKS API + YOLO worker, Cognito, S3/SQS/RDS/Redis, dual
   Future Scaling: AWS Lambda can automate cost-based infrastructure scaling by integrating with AWS Budgets, Amazon SNS, EventBridge, CloudWatch, and Amazon EKS. When AWS spending reaches a predefined       budget threshold, AWS Budgets sends a notification through SNS, triggering a Python-based Lambda function that evaluates current spending, resource utilization, and predefined cost-control policies. 
   
   Lambda can then use AWS APIs to adjust EKS managed node group capacity, modify approved Kubernetes workload replica limits, or stop nonessential development resources to reduce costs. Meanwhile,           Kubernetes Horizontal Pod Autoscaler (HPA) continues scaling application pods based on CPU or memory utilization, while Karpenter or EC2 Auto Scaling adjusts worker-node capacity to accommodate demand.    
+  
   This approach combines performance-based autoscaling with budget-aware cost controls, helping maintain application availability while minimizing unnecessary AWS spending. Because billing data can be       delayed, Lambda should enforce minimum capacity limits and avoid automatically shutting down critical production resources.
 
   Architecture
   AWS Budgets → Amazon SNS → AWS Lambda → Amazon EKS
 
   Example policy:
+
+  
   Budget usage	Lambda action
+  
   Below 50%	No action
+  
   50–69%	Log budget warning
+  
   70–79%	Send warning; maintain capacity
+  
   80–89%	Reduce nonproduction EKS capacity to 2 nodes
+  
   90–99%	Reduce nonproduction EKS capacity to 1 node
+  
   100%+	Maintain minimum capacity and alert administrator
 
 
