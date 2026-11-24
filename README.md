@@ -13,9 +13,11 @@ Architecture as deployed: EKS API + YOLO worker, Cognito, S3/SQS/RDS/Redis, dual
   
   Content-filtering: YOLO was leveraged for object detection, powered by Python's PyTorch package. I implemented conditional logic to identify food-related images and flag non-food objects for      manual review before publication. The filtering process achieved a 100% success rate during my manual batch testing, which included a diverse range of food and non-food images across various      edge cases. I would implement a similar approach for audio moderation using the Whisper Python package to convert speech into text, and apply conditional logic to filter content. 
 
-  Future Scaling: AWS Lambda can automate cost-based infrastructure scaling by integrating with AWS Budgets, Amazon SNS, EventBridge, CloudWatch, and Amazon EKS. When AWS spending reaches a predefined       budget threshold, AWS Budgets sends a notification through SNS, triggering a Python-based Lambda function that evaluates current spending, resource utilization, and predefined cost-control policies. Lambda can then use AWS APIs to adjust EKS managed node group capacity, modify approved Kubernetes workload replica limits, or stop nonessential development resources to reduce costs. Meanwhile,           Kubernetes Horizontal Pod Autoscaler (HPA) continues scaling application pods based on CPU or memory utilization, while Karpenter or EC2 Auto Scaling adjusts worker-node capacity to accommodate demand.    
+  Future Scaling: Kubernetes HPA automatically scales application pod replicas based on CPU utilization to accommodate changing demand. Amazon CloudWatch monitors resource utilization and           integrates with SNS to notify engineering teams when predefined thresholds are exceeded.
   
-  This approach combines performance-based autoscaling with budget-aware cost controls, helping maintain application availability while minimizing unnecessary AWS spending. Because billing data can be       delayed, Lambda should enforce minimum capacity limits and avoid automatically shutting down critical production resources.
+  How to solve delayed billing metrics: Implement a Lambda function scheduled through EventBridge to scale based on certain metrics. 
+
+  Scaling would involve a hybrid approach of HPA and AWS Lambda. 
 
   Architecture
   AWS Budgets → Amazon SNS → AWS Lambda → Amazon EKS
